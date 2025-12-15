@@ -1103,23 +1103,19 @@ static int smbldap_open(struct smbldap_state *ldap_state)
 		socklen_t len = sizeof(addr);
 		int sd;
 
-		opt_rc = ldap_get_option(smbldap_get_ldap(ldap_state),
-					 LDAP_OPT_DESC, &sd);
-		if (opt_rc == 0 && (getpeername(sd, (struct sockaddr *) &addr, &len)) < 0 )
-			reopen = True;
+	opt_rc = ldap_get_option(smbldap_get_ldap(ldap_state),
+				 LDAP_OPT_DESC, &sd);
+	if (opt_rc == 0 && (getpeername(sd, (struct sockaddr *) &addr, &len)) < 0 )
+		reopen = True;
 
-#ifdef HAVE_UNIXSOCKET
-		if (opt_rc == 0 && addr.sun_family == AF_UNIX)
-			reopen = True;
-#endif
-		if (reopen) {
-		    	/* the other end has died. reopen. */
-			ldap_unbind(smbldap_get_ldap(ldap_state));
-			ldap_state->ldap_struct = NULL;
-		    	ldap_state->last_ping = (time_t)0;
-		} else {
-			ldap_state->last_ping = time_mono(NULL);
-		} 
+	if (reopen) {
+	    	/* the other end has died. reopen. */
+		ldap_unbind(smbldap_get_ldap(ldap_state));
+		ldap_state->ldap_struct = NULL;
+	    	ldap_state->last_ping = (time_t)0;
+	} else {
+		ldap_state->last_ping = time_mono(NULL);
+	}
     	}
 
 	if (smbldap_get_ldap(ldap_state) != NULL) {
